@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>hiểu rõ về ntc?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 15px 0;
+    min-height: 100vh;
+    background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), url('https://i.imgur.com/2Xz5r1P.jpeg') center/cover no-repeat fixed;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .container {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    padding: 25px;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    max-width: 95%;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  h1 {
+    color: #ff79c6;
+    text-align: center;
+    font-size: 2.4em;
+    margin: 0 0 15px;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.6);
+  }
+  .question {
+    font-size: 1.45em;
+    margin: 35px 0;
+    font-weight: bold;
+    text-align: center;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+  }
+  button {
+    width: 100%;
+    padding: 22px;
+    margin: 12px 0;
+    font-size: 1.35em;
+    border: none;
+    border-radius: 18px;
+    background: rgba(233,30,99,0.85);
+    color: white;
+    cursor: pointer;
+    transition: all .3s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+  }
+  button:hover { background: #c2185b; transform: translateY(-3px); }
+  button.correct { background: #4caf50 !important; transform: scale(1.05); }
+  button.wrong { background: #f44336 !important; }
+  .score { font-size: 3.5em; font-weight: bold; color: #ff79c6; text-shadow: 0 3px 10px #000; }
+  #end { display: none; text-align: center; }
+  #start button { font-size: 1.6em; padding: 28px; background: #ff79c6; }
+  small { color: rgba(255,255,255,0.7); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="start">
+    <h1>để xem thân ko?</h1>
+    <p style="font-size:1.4em;text-align:center">15 câu hỏi sed<br>chỉ có 3 đáp án thôi</p>
+    <button onclick="startGame()">Bắt đầu chơi!</button>
+  </div>
+
+  <div id="game" style="display:none">
+    <h2 style="text-align:center;font-size:1.6em">Câu <span id="current">1</span>/15</h2>
+    <div class="question" id="question"></div>
+    <div id="options"></div>
+  </div>
+
+  <div id="end">
+    <h1>HOÀN THÀNH!</h1>
+    <div class="score"><span id="score">0</span>/15</div>
+    <h2 id="comment" style="min-height:80px;font-size:1.7em;margin:30px 0"></h2>
+    <button onclick="location.reload()">Chơi lại nè</button>
+    <br><br><small>Game troll by @ngtricuongntc26</small>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { q: "Ngày sinh của ntc là ngày nào?", options: ["7/9", "4/4", "26/3"], correct: 2 },
+  { q: "ntc thích cái nào nhất?", options: ["Lego", "Đọc truyện", "Gundam"], correct: 2 },
+  { q: "Môn học ntc thích nhất?", options: ["Toán", "Tin", "Lý"], correct: 2 },
+  { q: "ntc thích xem gì nhất?", options: ["SED", "Hoạt hình", "Mấy ông Ấn Độ dạy code=))"], correct: 2 },
+  { q: "Lý do CHÍNH ntc muốn vào trường cấp 3 hiện tại là gì?", options: ["Không có lý do gì", "điểm ko cao quá mà ko thấp quá", "Thấy gái xinh đăng trong trường"], correct: 2 },
+  { q: "Nguyện vọng 1 của ntc khi thi cấp 3 là trường nào?", options: ["THPT Trần Hưng Đạo", "THPT Quang Trung", "THPT Ngô Thì Nhậm"], correct: 1 },
+  { q: "Khi rảnh ntc hay làm gì nhất?", options: ["đọc truyện", "chơi cờ", "Học C++"], correct: 2 },
+  { q: "Thứ ntc thích chơi nhất là gì?", options: ["Game", "Đi chơi", "Chơi Gundam lol"], correct: 2 },
+  { q: "Tương lai ntc muốn vào đại học nào nhất?", options: ["UIT", "HUST", "KMA"], correct: 2 },
+  { q: "ntc định theo ngành nào ở đại học?", options: ["Lập trình viên", "Khoa học máy tính", "An ninh mạng"], correct: 2 },
+  { q: "Tương lai ntc muốn làm việc ở đâu?", options: ["VNG", "Viettel", "A05"], correct: 2 },
+  { q: "Môn học ntc ĐÉO thích nhất là gì?", options: ["Anh", "Sinh", "Văn"], correct: 2 },
+  { q: "Hiện tại ntc đang cần gì nhất?", options: ["PC", "Ny", "Giấy HSG"], correct: 2 },
+  { q: "Vào cấp 3 xong, điều ntc muốn nhất là gì?", options: ["Giải HSG thành phố", "Tìm 1 em khối Tự nhiên :)", "Vào học chuyên Anh"], correct: 1 },
+  { q: "Ngoài LOL ra thì hiện tại ntc còn chơi game gì?", options: ["Liên Quân", "Cờ vua", "ROK"], correct: 1 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function startGame() {
+  document.getElementById("start").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[currentQuestion];
+  document.getElementById("current").textContent = currentQuestion + 1;
+  document.getElementById("question").textContent = q.q;
+  const div = document.getElementById("options");
+  div.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = String.fromCharCode(65 + i) + ". " + opt;
+    btn.onclick = () => choose(i, btn);
+    btn.ontouchstart = (e) => { e.preventDefault(); choose(i, btn); };
+    div.appendChild(btn);
+  });
+}
+
+function choose(selected, btn) {
+  if (btn.disabled) return;
+  const correct = questions[currentQuestion].correct;
+  const all = document.querySelectorAll("#options button");
+  all.forEach(b => b.disabled = true);
+  if (selected === correct) { btn.classList.add("correct"); score++; }
+  else { btn.classList.add("wrong"); all[correct].classList.add("correct"); }
+  setTimeout(next, 2200);
+}
+
+function next() {
+  currentQuestion++;
+  if (currentQuestion < questions.length) showQuestion();
+  else endGame();
+}
+
+function endGame() {
+  document.getElementById("game").style.display = "none";
+  document.getElementById("end").style.display = "block";
+  document.getElementById("score").textContent = score;
+  let comment = "";
+  if (score === 15) comment = "rình mò t à";
+  else if (score >= 12) comment = "lol";
+  else if (score >= 10) comment = "Có vẻ m biết t nhiều đấy?";
+  else if (score >= 8) comment = "ai đấy?";
+  else comment = "LOL =))))";
+  document.getElementById("comment").textContent = comment;
+}
+</script>
+</body>
+</html>
